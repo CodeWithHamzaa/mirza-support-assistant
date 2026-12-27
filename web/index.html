@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirza Support Assistant</title>
+<meta name="description" content="A customer support assistant for online shops, with cited answers, a daily spending cap and human approval.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body data-show="customer">
+<header class="top">
+  <div>
+    <h1>Mirza Support Assistant</h1>
+    <p>Write as the customer, then control it as the shop owner.</p>
+  </div>
+  <nav aria-label="Project">
+    <a href="https://codewithhamzaa.github.io/mirza-cart/">Shop</a>
+    <a href="https://github.com/CodeWithHamzaa/mirza-support-assistant">Code</a>
+  </nav>
+</header>
+<p class="simulated">In this demo, scripted answers stand in for the AI model and costs are simulated. Tools, spending cap and approvals run the real code in your browser.</p>
+<div class="sides" role="group" aria-label="Choose a side">
+  <button type="button" data-side="customer" aria-pressed="true">Customer</button>
+  <button type="button" data-side="owner" aria-pressed="false">Owner <span id="waiting-count" class="count"></span></button>
+</div>
+<main>
+  <section class="customer" aria-labelledby="customer-title">
+    <h2 id="customer-title">Customer</h2>
+    <div id="chat"></div>
+  </section>
+  <section class="owner" aria-labelledby="owner-title">
+    <h2 id="owner-title">Owner</h2>
+    <div id="owner"></div>
+  </section>
+</main>
+</body>
+</html>

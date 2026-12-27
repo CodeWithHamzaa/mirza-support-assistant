@@ -1,0 +1,58 @@
+name: Checks and live demo
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run type-check
+      - run: npm test
+      - run: npm run eval
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with: { path: dist/demo }
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start it the documented way
+        run: |
+          sed "s/^OWNER_KEY=.*/OWNER_KEY=$(openssl rand -hex 24)/" .env.example > .env
+          docker compose up -d --build --wait
+      - name: It answers, and it runs without extra rights
+        run: |
+          curl -sf localhost:8080/api/chat -d '{"sessionId":"session-0123456789","text":"How much is delivery?"}' | grep "Rs. 200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/api/owner)" = 401
+          test "$(docker compose exec -T assistant id -u)" = 1000
+          ! docker compose exec -T assistant touch /app/file
+          docker compose restart && sleep 3
+          docker compose exec -T assistant grep -q delivery /data/state.json
+      - if: failure()
+        run: docker compose logs
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: [checks, container]
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
